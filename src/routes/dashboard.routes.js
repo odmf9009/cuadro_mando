@@ -10,6 +10,7 @@ const {
   UNCLASSIFIED_SEGMENT,
 } = require('../connectors/mongoConnector');
 const { listFirestoreUsers } = require('../connectors/firestoreConnector');
+const { listInvoiceSnapUsers } = require('../connectors/invoiceSnapConnector');
 const { generatePasswordResetLink } = require('../connectors/firebaseAdmin');
 const { generateTempPassword, hashPassword } = require('../services/passwordGenerator');
 const { sendMail, isConfigured: mailerConfigured } = require('../services/mailer');
@@ -33,8 +34,8 @@ const apkUpload = multer({
 const router = Router();
 
 // Tipos de proyecto que pueden listar usuarios, y como lo hace cada uno.
-const USER_LIST_TYPES = ['mongo', 'firestore'];
-const userListers = { mongo: listUsers, firestore: listFirestoreUsers };
+const USER_LIST_TYPES = ['mongo', 'firestore', 'postgres'];
+const userListers = { mongo: listUsers, firestore: listFirestoreUsers, postgres: listInvoiceSnapUsers };
 
 // Nunca se manda al navegador la config cruda de projects.js: tiene nombres
 // de variables de entorno, condiciones de auth, rutas a credenciales, etc.
@@ -192,7 +193,7 @@ router.get('/projects/:id/store-stats', async (req, res, next) => {
   }
 });
 
-// --- Usuarios (solo proyectos Mongo con buscador + accion de reset) ---
+// --- Usuarios (Mongo, Firestore y Postgres con buscador; reset solo donde hay auth) ---
 
 router.get('/projects/:id/users', async (req, res) => {
   const project = findProject(req.params.id);

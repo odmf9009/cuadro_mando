@@ -263,6 +263,11 @@ const allProjects = [
       appleAppId: 6800543635,
     },
     apkDistribution: { enabled: true },
+    // Login solo Google/Apple (y 3 cuentas antiguas con contraseña): sin reset desde el panel.
+    userColumns: [
+      { key: 'provider', label: 'Acceso' },
+      { key: 'plan', label: 'Plan' },
+    ],
   },
   {
     // Sin backend propio: solo Firebase (Auth + Firestore). Ya esta en

@@ -125,6 +125,7 @@ sobre `--amend` una vez hecho el push.
 
 - Hecho: tarjetas por origen, estado de Apple, atribución por origen (Invoice Snap), ficha de usuario FixRadar, CardAlert por
   Firebase, APK directo, skeletons, migas, listado en la página del proyecto.
+- Hecho: listado de usuarios de Invoice Snap (Postgres) con Acceso y Plan (PRUEBA si la suscripción no es live).
 - Hecho (fase 2): selector de periodo e historial de 6 meses de Apple (descargas/ingresos, `MiniBars`).
 - Pendiente Apple: informe de suscripciones (`SUBSCRIPTION`); hoy responde "Invalid vendor number" aunque `SALES` funcione. No escribir el lector sin ver un informe real.
 - Hecho (fase 3 parcial): ganancias de Google por importación manual del ZIP (lector verificado con un informe real de sep 2026).

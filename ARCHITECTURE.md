@@ -116,6 +116,9 @@ Tipos: `mongo` (Habanera, CurbRadar, FixRadar, DealSnap*, Kambalache*), `postgre
 Contrato común: `getProjectStats(project)` → ver §5.2. Un conector nunca lanza hacia la API: `connectors/index.js`
 convierte cualquier excepción en `{ connected:false, error }`.
 
+- **`invoiceSnapConnector.js`**: además de los agregados, `listInvoiceSnapUsers` (lista blanca en SQL; nunca lee el hash ni ids
+  externos, solo si existen). Plan de pago: sin matiz solo con suscripción `live` activa; solo de prueba → `· PRUEBA`; ninguna activa →
+  `· sin suscripción activa`.
 - **`mongoConnector.js`**: una conexión cacheada por URI. `getMongoProjectStats`, `listUsers` (proyección que
   excluye contraseñas/tokens; si hay `userActivity` añade `postedCount`/`jobsCount` por usuario con DOS consultas
   agrupadas sobre los ids de la página), `getUserActivity` (ficha: incidencias publicadas y, si es técnico, trabajos
@@ -159,7 +162,7 @@ con `override:true` (solo las claves que traiga). Todas las rutas a archivos se 
 | GET | `/api/overview` | `{ stats:{porId}, summary }` |
 | GET | `/api/projects/:id/stats` | Stats del proyecto (§5.2) |
 | GET | `/api/projects/:id/store-stats?month=YYYY-MM` | Apple + Google (§5.3) o `null`; `month` opcional (formato exacto; sin él, mes en curso con respaldo al anterior) |
-| GET | `/api/projects/:id/users?page=&q=&segment=` | Lista paginada (mongo y firestore) + `resetMethod` |
+| GET | `/api/projects/:id/users?page=&q=&segment=` | Lista paginada (mongo, firestore y postgres) + `resetMethod` |
 | GET | `/api/projects/:id/users/:userId/activity` | Ficha: incidencias y trabajos (solo con `userActivity`) |
 | POST | `/api/projects/:id/users/:userId/send-reset` · `/set-temp-password` | Reset de contraseña |
 | GET/POST | `/api/projects/:id/apk` | Info / subida del APK (solo con `apkDistribution`) |

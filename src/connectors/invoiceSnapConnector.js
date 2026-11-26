@@ -28,6 +28,76 @@ function rowsToCountMap(rows, keyField) {
   return map;
 }
 
+// Etiquetas de plan para el listado. Honestidad del dato: un plan de pago solo
+// se muestra sin matiz si hay una suscripción activa REAL (environment 'live');
+// si solo hay suscripciones de prueba o ninguna activa, la etiqueta lo dice.
+const PLAN_LABELS = { PREMIUM: 'Premium', BUSINESS: 'Business' };
+
+function planLabel(row) {
+  if (row.plan === 'FREE') return 'Gratis';
+  const name = PLAN_LABELS[row.plan] || String(row.plan);
+  if (row.hasLiveSub) return name;
+  if (row.hasActiveSub) return `${name} · PRUEBA`;
+  return `${name} · sin suscripción activa`;
+}
+
+function accessLabel(row) {
+  const parts = [];
+  if (row.hasGoogle) parts.push('Google');
+  if (row.hasApple) parts.push('Apple');
+  if (row.hasPassword) parts.push('Contraseña (antigua)');
+  return parts.length ? parts.join(' · ') : '—';
+}
+
+// Lista usuarios (no borrados) para la pantalla de administración. Lista blanca
+// en SQL: nunca se lee passwordHash ni los ids externos, solo si existen.
+async function listInvoiceSnapUsers(project, { search = '', page = 1, pageSize = 25 } = {}) {
+  const uri = process.env[project.envVar];
+  if (!uri) throw new Error(`Falta configurar ${project.envVar} en .env`);
+
+  const pool = getPool(uri);
+  const safePage = Math.max(1, Math.floor(Number(page)) || 1);
+  const safeSize = Math.max(1, Math.min(100, Math.floor(Number(pageSize)) || 25));
+
+  const params = [];
+  let where = `"deletedAt" IS NULL`;
+  const term = String(search || '').trim();
+  if (term) {
+    params.push(`%${term.replace(/[\\%_]/g, '\\$&')}%`);
+    where += ` AND (email ILIKE $1 ESCAPE '\\' OR name ILIKE $1 ESCAPE '\\')`;
+  }
+
+  const [countRes, pageRes] = await Promise.all([
+    pool.query(`SELECT COUNT(*)::int AS count FROM users WHERE ${where}`, params),
+    pool.query(
+      `SELECT id, name, email, plan, "createdAt",
+              ("googleId" IS NOT NULL) AS "hasGoogle",
+              ("appleId" IS NOT NULL) AS "hasApple",
+              ("passwordHash" IS NOT NULL) AS "hasPassword",
+              EXISTS (SELECT 1 FROM subscriptions s WHERE s."userId" = users.id
+                      AND s."isActive" = true AND s.environment = 'live') AS "hasLiveSub",
+              EXISTS (SELECT 1 FROM subscriptions s WHERE s."userId" = users.id
+                      AND s."isActive" = true) AS "hasActiveSub"
+         FROM users
+        WHERE ${where}
+        ORDER BY "createdAt" DESC, id
+        LIMIT ${safeSize} OFFSET ${(safePage - 1) * safeSize}`,
+      params
+    ),
+  ]);
+
+  const users = pageRes.rows.map((r) => ({
+    _id: r.id,
+    name: r.name,
+    email: r.email,
+    createdAt: r.createdAt,
+    provider: accessLabel(r),
+    plan: planLabel(r),
+  }));
+
+  return { total: countRes.rows[0].count, page: safePage, pageSize: safeSize, users };
+}
+
 async function getInvoiceSnapStats(project) {
   const uri = process.env[project.envVar];
   if (!uri) {
@@ -160,4 +230,4 @@ async function getInvoiceSnapStats(project) {
   }
 }
 
-module.exports = { getInvoiceSnapStats };
+module.exports = { getInvoiceSnapStats, listInvoiceSnapUsers };
