@@ -92,14 +92,16 @@ tiene el nombre de un proyecto escrito: todos reciben el objeto y obedecen sus c
 ```js
 {
   id, name, description, color,
+  icon: '/app-icons/x.png',      // opcional: icono de la app (toSafeProject lo expone o null)
   type: 'mongo' | 'postgres' | 'firestore' | 'none',   // 'none' = app sin backend propio
   hidden: true,                  // sigue declarado pero se filtra al exportar (no sale en ningún sitio)
   envVar: 'X_MONGO_URI',         // mongo/postgres: variable con la cadena de conexión
   fields: { ... },               // mongo: collection, createdAtField, lastActiveField, onlineField, idIsString...
+                                 // mongo: userFields = lista blanca de campos de usuario (proyección inclusiva)
                                  // firestore: usersCollection, planField, complimentaryEmailsEnv
   capabilities: { activeUsers, subscriptions, platforms },
   segments: { field, options: [{value,label}], unclassifiedLabel },  // tarjetas clicables que filtran usuarios
-  userColumns: [{ key, label }], // columnas extra en la tabla de usuarios
+  userColumns: [{ key, label, values?, format? }], // columnas extra; values traduce enums, format:'date'
   userActivity: {...},           // mongo: habilita la ficha de usuario (incidencias/trabajos), ver §4.2
   auth: { firebase?, bcrypt? },  // reset de contraseña (por usuario, con `condition` opcional)
   firebase: { serviceAccountPathEnv },   // firestore: credenciales para LEER datos
@@ -108,7 +110,7 @@ tiene el nombre de un proyecto escrito: todos reciben el objeto y obedecen sus c
 }
 ```
 
-Tipos: `mongo` (Habanera, CurbRadar, FixRadar, DealSnap*, Kambalache*), `postgres` (Invoice Snap),
+Tipos: `mongo` (Habanera, CurbRadar, FixRadar, AffiGo, DealSnap*, Kambalache*), `postgres` (Invoice Snap),
 `firestore` (CardAlert), `none` (SkillFix, ToFast*). *Ocultos hoy: DealSnap, Kambalache, ToFast.
 
 ### 4.2 Conectores
@@ -318,7 +320,7 @@ proyecto; no están en el repositorio.
 
 ## 13. Cómo extender
 
-- **Proyecto nuevo**: objeto en `projects.js` + variable en `.env`. Si su origen de datos es nuevo, un conector que devuelva la forma §5.2.
+- **Proyecto nuevo**: objeto en `projects.js` (opcional `icon`; en Mongo, `fields.userFields` como lista blanca de campos) + variable en `.env`. Si su origen de datos es nuevo, un conector que devuelva la forma §5.2.
 - **Origen nuevo (tercera tienda, pasarela)**: función de sección en `useProjectSections.js`; la UI no cambia.
 - **Componente base nuevo**: en `components/base/`, sin importar stores/API; documentar props aquí.
 - **Página nueva**: archivo en `pages/`, ruta en `router/index.js`, función en `api/projects.js` y endpoint en `dashboard.routes.js`; usar `AppLayout` con `crumbs` y estados de carga.

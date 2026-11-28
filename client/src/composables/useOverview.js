@@ -131,6 +131,7 @@ export function useOverview() {
         id: p.id,
         name: p.name,
         color: p.color,
+        icon: p.icon,
         description: p.description,
         to: `/project/${p.id}`,
         status,

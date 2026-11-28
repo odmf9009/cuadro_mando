@@ -131,6 +131,9 @@ sobre `--amend` una vez hecho el push.
 - Hecho (fase 3 parcial): ganancias de Google por importación manual del ZIP (lector verificado con un informe real de sep 2026).
   El acceso automático al bucket de Play sigue en 403 (la cuenta de servicio no obtiene permisos pese a estar invitada); cuando
   funcione, bajar su rol de Admin a solo lectura y confirmar la ruta `earnings/` del bucket.
+- Hecho (2026-11-28): AffiGo (Mongo propio en el VPS, solo escucha en local) con lista blanca de campos (`fields.userFields`), icono oficial de
+  App Store (`client/public/app-icons/`, campo `icon`) y sin reset de contraseña (usa Argon2id). El panel lee con el usuario `cuadro_mando_ro`
+  (rol `read` solo en su BD); la URI está en el `.env` del servidor. En local se necesita un túnel SSH al puerto de ese Mongo (ver `.env.example`).
 - Herramientas de diseño (skills de Taste y Emil + MCP de Playwright y Figma) instaladas; falta que el dueño apruebe los MCP
   del proyecto y autentique Figma. El rediseño espera su luz verde (sección de arriba).
 - Portafolio público (proyecto hermano `mios/porfolio`, Mongo `projects`): su estado/enlaces de tienda se mantienen a mano;

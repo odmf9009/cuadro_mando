@@ -33,7 +33,7 @@
           <tr v-for="r in sorted" :key="r.id" class="row-clickable" @click="open(r)">
             <td class="col-app">
               <div class="identity">
-                <AppMark :name="r.name" :color="r.color" :size="32" />
+                <AppMark :name="r.name" :color="r.color" :src="r.icon" :size="32" />
                 <div class="identity-text">
                   <RouterLink :to="r.to" class="app-name" @click.stop>{{ r.name }}</RouterLink>
                   <span v-if="r.status === 'off'" class="app-note neg">Sin conexión con su base de datos</span>
@@ -65,7 +65,7 @@
     <ul class="app-list">
       <li v-for="r in sorted" :key="r.id">
         <RouterLink :to="r.to" class="app-item">
-          <AppMark :name="r.name" :color="r.color" :size="36" />
+          <AppMark :name="r.name" :color="r.color" :src="r.icon" :size="36" />
           <div class="item-main">
             <div class="item-top">
               <span class="app-name">{{ r.name }}</span>

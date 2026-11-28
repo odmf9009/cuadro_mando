@@ -128,7 +128,15 @@ const pendingId = ref(null)
 const columns = computed(() => [
   { key: 'name', label: 'Nombre', formatter: (v, row) => v || row.nombre || '—' },
   { key: 'email', label: 'Email' },
-  ...(props.project.userColumns || []),
+  ...(props.project.userColumns || []).map((c) => {
+    if (c.values) {
+      return { ...c, formatter: (v) => (v == null || v === '' ? '—' : c.values[v] ?? String(v)) }
+    }
+    if (c.format === 'date') {
+      return { ...c, formatter: (v) => (v == null || isNaN(new Date(v)) ? '—' : new Date(v).toLocaleDateString('es')) }
+    }
+    return c
+  }),
   { key: 'createdAt', label: 'Alta' },
 ])
 

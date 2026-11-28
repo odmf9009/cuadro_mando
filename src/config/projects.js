@@ -9,6 +9,8 @@
 //                 "store" para metricas de tienda
 // envVar: nombre de la variable de entorno con la cadena de conexion
 // color: acento visual de la tarjeta (ver public/css/styles.css)
+// icon (opcional): ruta publica del icono de la app (ej. '/app-icons/affigo.png');
+//   se expone al navegador via toSafeProject, o null si no existe.
 //
 // fields (solo para type 'mongo'):
 //   collection      -> nombre de la coleccion (por defecto "users")
@@ -21,6 +23,9 @@
 //   onlineValue     -> valor que cuenta como "en linea" (por defecto true;
 //                      usar un string para campos tipo enum, ej. 'online')
 //   onlineLabel     -> texto a mostrar para la metrica de "en linea ahora"
+//   userFields      -> lista BLANCA de campos de usuario que lista el panel
+//                      (proyeccion inclusiva). Si falta, se usa la lista negra
+//                      de campos sensibles (passwordHash, tokens...).
 //
 // capabilities: que metricas puede mostrar honestamente este proyecto.
 // Si algo no esta soportado, la UI muestra "No disponible" en vez de
@@ -43,6 +48,11 @@
 //   condition = { field, equals } (opcional en ambos): solo aplica ese
 //   metodo si user[field] === equals. Sirve para proyectos que mezclan
 //   usuarios de Firebase y de contraseña propia (ej. FixRadar).
+//
+// userColumns (opcional): columnas extra en la tabla de usuarios.
+//   { key, label, values?, format? }
+//   values -> mapa valor->texto para traducir enums (ej. { active: 'Activa' })
+//   format -> 'date' para pintar el valor como fecha
 //
 // segments (opcional): tarjetas clicables en el detalle del proyecto que
 // filtran la pestaña Usuarios (ej. Clientes vs Profesionales). Siempre se
@@ -305,6 +315,42 @@ const allProjects = [
       androidPackageName: 'com.venturesflstudio.card_alert',
       iosBundleId: 'com.venturesflstudio.cardAlert',
       appleAppId: 6803081924,
+    },
+  },
+  {
+    // Sin auth: las contrasenas son Argon2id y el reset bcrypt romperia el login.
+    // Sin onlineField (no hay presencia). Sin apkDistribution (esta en ambas
+    // tiendas). lastLoginAt no cambia con el refresh token: es el ultimo inicio
+    // de sesion real, no la ultima actividad.
+    id: 'affigo',
+    name: 'AffiGo',
+    description: 'Afiliados: comparte enlaces de productos y gana comisiones',
+    type: 'mongo',
+    envVar: 'AFFIGO_MONGO_URI',
+    color: '#10b981',
+    icon: '/app-icons/affigo.png',
+    fields: {
+      createdAtField: 'createdAt',
+      lastActiveField: 'lastLoginAt',
+      activeLabel: 'Iniciaron sesión (últimos 30 días)',
+      userFields: ['_id', 'name', 'username', 'email', 'role', 'status', 'country', 'createdAt', 'lastLoginAt'],
+    },
+    capabilities: { activeUsers: true, subscriptions: false, platforms: false },
+    segments: {
+      field: 'role',
+      options: [
+        { value: 'promoter', label: 'Promotores' },
+        { value: 'admin', label: 'Administradores' },
+      ],
+    },
+    userColumns: [
+      { key: 'status', label: 'Estado', values: { active: 'Activa', suspended: 'Suspendida', deleted: 'Eliminada' } },
+      { key: 'lastLoginAt', label: 'Último inicio de sesión', format: 'date' },
+    ],
+    store: {
+      androidPackageName: 'com.venturesflstudio.affigo',
+      iosBundleId: 'com.venturesflstudio.affigo',
+      appleAppId: 6837731437,
     },
   },
   {

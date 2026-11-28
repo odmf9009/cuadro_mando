@@ -20,7 +20,7 @@
       :class="{ active: currentProjectId === p.id }"
       @click="$emit('navigate')"
     >
-      <AppMark :name="p.name" :color="p.color" :size="20" />
+      <AppMark :name="p.name" :color="p.color" :src="p.icon" :size="20" />
       {{ p.name }}
     </RouterLink>
   </nav>

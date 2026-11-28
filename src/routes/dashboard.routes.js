@@ -46,6 +46,7 @@ function toSafeProject(project) {
     name: project.name,
     description: project.description,
     color: project.color,
+    icon: project.icon || null,
     type: project.type,
     capabilities: project.capabilities,
     hasUsersTab: USER_LIST_TYPES.includes(project.type),

@@ -208,13 +208,16 @@ async function listUsers(project, { search = '', page = 1, pageSize = 25, segmen
   const fields = project.fields || {};
   const createdAtField = fields.createdAtField || 'createdAt';
 
-  const projection = {
-    passwordHash: 0,
-    password: 0,
-    resetPasswordToken: 0,
-    resetPasswordExpires: 0,
-    fcmToken: 0,
-  };
+  // Lista blanca si el proyecto la declara; si no, lista negra de sensibles.
+  const projection = Array.isArray(fields.userFields) && fields.userFields.length
+    ? Object.fromEntries(fields.userFields.map((f) => [f, 1]))
+    : {
+        passwordHash: 0,
+        password: 0,
+        resetPasswordToken: 0,
+        resetPasswordExpires: 0,
+        fcmToken: 0,
+      };
 
   const searchFilter = search
     ? {

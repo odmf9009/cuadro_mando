@@ -260,6 +260,8 @@ en [`CLAUDE.md`](./CLAUDE.md).
    el conector.
 4. Si quieres reset de contraseña, agrega `auth.firebase` y/o `auth.bcrypt`
    (ver comentarios al inicio de `projects.js`).
+   Para limitar qué campos de usuario se leen, declara `fields.userFields`
+   (lista blanca); `icon` fija el icono de la app.
 5. Si quieres métricas de tienda, agrega `store` con los identificadores de
    la app.
 6. El frontend no necesita cambios: `GET /api/projects` ya devuelve la lista

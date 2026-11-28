@@ -1,6 +1,6 @@
 <template>
   <AppLayout :crumbs="crumbs" :heading="project?.name || ''" :subheading="project?.description || ''">
-    <template v-if="project" #mark><AppMark :name="project.name" :color="project.color" :size="36" /></template>
+    <template v-if="project" #mark><AppMark :name="project.name" :color="project.color" :src="project.icon" :size="36" /></template>
     <template v-if="project?.hasStoreMetrics && tab === 'resumen'" #actions>
       <BaseSelect v-model="period" class="period-select" label="Periodo de las métricas de tienda" :options="periodOptions" />
     </template>
