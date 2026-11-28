@@ -51,6 +51,7 @@ cd client && npm run build   # genera client/dist (Express lo sirve en producci�
 
 - Un conector por tipo de fuente en `src/connectors/`; nunca lanzan hacia la API (`connectors/index.js` captura).
 - Rutas a archivos siempre desde `__dirname` (no `process.cwd()`). `PORT` con `Number(process.env.PORT) || 4000`.
+- `trust proxy` = `'loopback'` (detrás del nginx local); no usar `true` ni `1`, permitirían falsear la IP del limitador de login.
 - MongoDB con el driver nativo (no Mongoose). Dinero en `numeric` hasta el último paso.
 - Apple: informes MENSUALES (los diarios casi siempre vienen vacíos); estado de versión con `getAppStoreStatus`.
 - Google Play: instalaciones por informes del bucket; las ganancias salen del ZIP de "Informes de ganancias" de Play Console, importado con el control de la página del proyecto (`POST /api/play-reports/earnings`) o, si algún día el bucket responde, de `earnings/`. Los cobros de suscripción NO son suscriptores activos (se dice en la UI).

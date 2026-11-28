@@ -149,7 +149,7 @@ tumba a la otra).
 
 ### 4.4 `app.js` y `server.js`
 
-Orden en `app.js`: json/urlencoded → sesión → `/downloads/:id.apk` (público) → `authRoutes` → `requireLogin` + `/api` →
+Orden en `app.js`: `trust proxy 'loopback'` → json/urlencoded → sesión → `/downloads/:id.apk` (público) → `authRoutes` → `requireLogin` + `/api` →
 estáticos de `client/dist` + catch-all para Vue Router. `server.js` carga `.env` y, si `DB_MODE=local`, encima `.env.local`
 con `override:true` (solo las claves que traiga). Todas las rutas a archivos se anclan a `__dirname`, nunca a `process.cwd()`.
 

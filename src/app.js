@@ -10,6 +10,10 @@ const projects = require('./config/projects');
 const apkStorage = require('./services/apkStorage');
 
 const app = express();
+// En producción nginx local reenvía con X-Forwarded-For; solo se confía en ese salto
+// (loopback, incluye IPv4 mapeada) para que el limitador de login vea la IP real y nadie
+// pueda falsearla entrando directo al puerto. Si se añade otro proxy delante (CDN), añadir sus rangos.
+app.set('trust proxy', 'loopback');
 const CLIENT_DIST = path.join(__dirname, '..', 'client', 'dist');
 const hasClientBuild = fs.existsSync(path.join(CLIENT_DIST, 'index.html'));
 
